@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -19,7 +20,17 @@ namespace G_NET_9_EF02.Models
         public int MaxAttendees { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime LastUpdatedAt { get; set; }
-        public int OrganizerId { get; set; }
         public int? ParentEventId { get; set; }
+
+        public Organizer Organizer { get; set; }
+        [ForeignKey(nameof(Organizer))]
+        public int OrganizerId { get; set; }
+
+        // event - session
+        public Event? ParentEvent { get; set; }           
+        public ICollection<Event>? Sessions { get; set; }
+
+        // event - registration - attendee
+        public ICollection<Registration> Registrations { get; set; }
     }
 }

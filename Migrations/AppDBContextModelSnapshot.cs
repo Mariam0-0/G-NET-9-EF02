@@ -82,6 +82,9 @@ namespace G_NET_9_EF02.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AttendeeId")
+                        .IsUnique();
+
                     b.ToTable("Badges");
                 });
 
@@ -123,6 +126,10 @@ namespace G_NET_9_EF02.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrganizerId");
+
+                    b.HasIndex("ParentEventId");
 
                     b.ToTable("Events");
                 });
@@ -176,12 +183,82 @@ namespace G_NET_9_EF02.Migrations
                     b.Property<string>("Note")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("RegistrationAt")
+                    b.Property<DateTime>("RegisteredAt")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AttendeeId");
+
+                    b.HasIndex("EventId");
+
                     b.ToTable("Registrations");
+                });
+
+            modelBuilder.Entity("G_NET_9_EF02.Models.Badge", b =>
+                {
+                    b.HasOne("G_NET_9_EF02.Models.Attendee", "Attendee")
+                        .WithOne("Badge")
+                        .HasForeignKey("G_NET_9_EF02.Models.Badge", "AttendeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Attendee");
+                });
+
+            modelBuilder.Entity("G_NET_9_EF02.Models.Event", b =>
+                {
+                    b.HasOne("G_NET_9_EF02.Models.Organizer", "Organizer")
+                        .WithMany("Events")
+                        .HasForeignKey("OrganizerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("G_NET_9_EF02.Models.Event", "ParentEvent")
+                        .WithMany("Sessions")
+                        .HasForeignKey("ParentEventId");
+
+                    b.Navigation("Organizer");
+
+                    b.Navigation("ParentEvent");
+                });
+
+            modelBuilder.Entity("G_NET_9_EF02.Models.Registration", b =>
+                {
+                    b.HasOne("G_NET_9_EF02.Models.Attendee", "Attendee")
+                        .WithMany("Registrations")
+                        .HasForeignKey("AttendeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("G_NET_9_EF02.Models.Event", "Event")
+                        .WithMany("Registrations")
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Attendee");
+
+                    b.Navigation("Event");
+                });
+
+            modelBuilder.Entity("G_NET_9_EF02.Models.Attendee", b =>
+                {
+                    b.Navigation("Badge");
+
+                    b.Navigation("Registrations");
+                });
+
+            modelBuilder.Entity("G_NET_9_EF02.Models.Event", b =>
+                {
+                    b.Navigation("Registrations");
+
+                    b.Navigation("Sessions");
+                });
+
+            modelBuilder.Entity("G_NET_9_EF02.Models.Organizer", b =>
+                {
+                    b.Navigation("Events");
                 });
 #pragma warning restore 612, 618
         }
